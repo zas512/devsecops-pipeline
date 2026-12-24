@@ -25,7 +25,7 @@ Stop the API with Ctrl+C. GitHub Actions uses the same scan script; enable requi
 | IaC scan | Dockerfile, Kubernetes and other supported IaC | HIGH/CRITICAL findings block |
 | Image scan | Docker image saved to a temporary tar archive | HIGH/CRITICAL findings or end-of-life OS block |
 
-Exit code 42 means a policy finding. Any other nonzero code is also a failed gate (including database download, engine and build failures). CVE feeds change; a previously clean image may fail. Update and retest the affected package or base image rather than suppressing findings by default. Trivy is pinned by the official multi-platform image digest; the default advisory database is refreshed by the scanner. The Docker base uses a maintained OS/runtime tag rather than pretending its patch level is immutable.
+Exit code 42 means a policy finding. Any other nonzero code is also a failed gate (including database download, engine and build failures). CVE feeds change; a previously clean image may fail. Update and retest the affected package or base image rather than suppressing findings by default. Trivy is pinned by the official multi-platform image digest; the default advisory database is refreshed by the scanner. The runtime uses maintained Alpine 3.24, refreshes OS packages, and copies only the pinned application dependency from its separate build stage. pip and its vendored build packages are not shipped. A build pulls the current base image; review its digest before promoting a release.
 
 ## Use this in your project
 
@@ -63,3 +63,5 @@ References: [Trivy filesystem flags](https://trivy.dev/docs/latest/guide/referen
 ### Verification status
 
 `tests/gate-contract.sh` exercises the gate's command and exit-code handling without Docker; it does not test Trivy's real findings. The shell syntax, YAML parsing and example URL parser tests were checked during development (the available system interpreter supplied urllib3 2.3.0, not the pinned container version). The container build and live Trivy runs still need a Docker-capable host; the development runner did not have Docker.
+
+The first CI run correctly blocked HIGH findings in the original Debian/Python image (OS libraries and pip-bundled dependencies). The image was changed to a minimal Alpine runtime with no pip, setuptools or msgpack in the runtime layer. urllib3 remains pinned to 2.8.0. No findings are excluded; a clean image scan is not assumed until the new CI run passes.

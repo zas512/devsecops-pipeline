@@ -20,4 +20,4 @@ jobs:
       - name: Scan source and image
         run: bash scripts/scan.sh all
       - name: Test example
-        run: docker run --rm -v "$PWD/tests:/tests:ro" -v "$PWD/example:/example:ro" -e PYTHONPATH=/ devsecops-example:local python -m unittest discover -s /tests
+        run: docker run --rm -v "$PWD/tests:/tests:ro" -v "$PWD/example:/example:ro" -e PYTHONPATH=/opt/dependencies:/ devsecops-example:local python3 -m unittest discover -s /tests

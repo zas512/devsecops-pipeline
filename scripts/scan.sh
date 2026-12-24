@@ -37,7 +37,7 @@ case "$mode" in
   image) scan_image ;;
   all)
     scan_files
-    docker build -t "$image" -f "$target/Dockerfile" "$target"
+    docker build --pull -t "$image" -f "$target/Dockerfile" "$target"
     scan_image ;;
   *) echo 'Usage: scan.sh [source|image|all] [project-directory]' >&2; exit 2 ;;
 esac
