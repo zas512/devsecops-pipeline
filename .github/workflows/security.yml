@@ -1,0 +1,23 @@
+name: Security gate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check gate orchestration
+        run: bash tests/gate-contract.sh
+      - name: Exercise leak detection
+        run: bash tests/secret-gate.sh
+      - name: Scan source and image
+        run: bash scripts/scan.sh all
+      - name: Test example
+        run: docker run --rm -v "$PWD/tests:/tests:ro" -v "$PWD/example:/example:ro" -e PYTHONPATH=/ devsecops-example:local python -m unittest discover -s /tests
